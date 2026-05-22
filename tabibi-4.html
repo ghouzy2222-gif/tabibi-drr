@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طبيبي - الجرعات الذكية</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; margin: 0; padding: 10px; color: #0f172a; direction: rtl; text-align: right; }
+        .container { max-width: 650px; margin: 0 auto; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .header { background: #1e293b; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; }
+        .header h1 { margin: 0; font-size: 22px; color: #38bdf8; }
+        .header p { margin: 5px 0 0 0; font-size: 13px; color: #94a3b8; }
+        .tabs { display: flex; margin-bottom: 15px; gap: 8px; }
+        .tab-btn { flex: 1; padding: 12px; background: #e2e8f0; color: #475569; border: none; font-size: 15px; cursor: pointer; border-radius: 8px; font-weight: bold; }
+        .tab-btn.active { background: #0ea5e9; color: white; }
+        .card { background: #ffffff; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; }
+        .card h2 { margin-top: 0; font-size: 16px; color: #0f172a; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 13px; color: #334155; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #f8fafc; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #0ea5e9; background: #fff; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .highlight-box { background: #f0f9ff; padding: 12px; border-radius: 8px; border: 1px solid #bae6fd; margin-bottom: 12px; }
+        .age-warning { background: #fff1f2; border: 2px solid #f43f5e; border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; color: #be123c; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        .btn { width: 100%; padding: 14px; background: #0ea5e9; color: white; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 5px; }
+        .btn-danger { background: #ef4444; }
+        .search-box { position: relative; }
+        .search-results { border: 1px solid #cbd5e1; max-height: 250px; overflow-y: auto; background: white; border-radius: 6px; margin-top: 5px; position: absolute; width: 100%; z-index: 10; display: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .search-item { padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+        .search-item-title { font-weight: bold; color: #0f172a; display: block; }
+        .search-item-desc { font-size: 12px; color: #64748b; margin-top: 3px; display: block; }
+        .search-item-age { font-size: 12px; color: #f97316; margin-top: 3px; display: block; font-weight: bold; }
+        .prescription { border: 2px solid #1e293b; padding: 20px; background: white; margin-top: 15px; border-radius: 8px; min-height: 350px; }
+        .rx-head { border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; font-size: 14px; }
+        .rx-logo { font-size: 40px; font-weight: bold; font-family: serif; margin-bottom: 20px; color: #0f172a; font-style: italic; letter-spacing: -2px; }
+        .med-line { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 0; border-bottom: 1px dashed #cbd5e1; }
+        .med-title { font-weight: bold; font-size: 17px; color: #0f172a; margin-bottom: 6px; }
+        .med-dose mark { background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 4px; font-weight: bold; display: inline-block; }
+        .del-btn { background: #fee2e2; border: none; color: #dc2626; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .table-container { overflow-x: auto; border-radius: 6px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: right; }
+        th { background: #f8fafc; color: #475569; font-weight: bold; }
+        .hidden { display: none !important; }
+        @media print { .print-hidden { display: none !important; } body { padding: 0; } .container { box-shadow: none; padding: 0; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header print-hidden">
+        <h1>طبيبي - الجرعات الذكية</h1>
+        <p>يدعم حساب الجرعات المتقدم والمبسط والأمراض المختلفة</p>
+    </div>
+    <div class="tabs print-hidden">
+        <button class="tab-btn active" id="btn-tab-rx">📄 الوصفة الطبية</button>
+        <button class="tab-btn" id="btn-tab-db">📦 دستور الأدوية</button>
+    </div>
+
+    <div id="view-rx">
+        <div class="card print-hidden">
+            <h2>👶 بيانات المريض</h2>
+            <div class="form-group">
+                <input type="text" id="input-p-name" placeholder="اسم الطفل (اختياري)">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <input type="number" id="input-p-age" placeholder="العمر">
+                </div>
+                <div class="form-group">
+                    <select id="select-p-unit">
+                        <option value="years">سنوات</option>
+                        <option value="months">شهور</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>الوزن المعتمد لحساب الجرعة (كجم):</label>
+                <input type="number" step="0.1" id="input-p-weight" placeholder="الوزن بالكيلوجرام" style="font-weight:bold; font-size:18px; color:#0ea5e9;">
+            </div>
+        </div>
+
+        <div class="card print-hidden">
+            <h2>🔍 إدراج دواء</h2>
+            <div class="form-group search-box">
+                <input type="text" id="input-search" placeholder="اكتب الدواء أو المرض...">
+                <div id="box-search-results" class="search-results"></div>
+            </div>
+        </div>
+
+        <div class="prescription">
+            <div class="rx-head">
+                <div style="display:flex; justify-content:space-between;">
+                    <div><strong>الاسم:</strong> <span id="text-rx-name">...................</span></div>
+                    <div><strong>العمر:</strong> <span id="text-rx-age">.........</span></div>
+                    <div><strong>الوزن:</strong> <span id="text-rx-weight">.........</span></div>
+                </div>
+            </div>
+            <div class="rx-logo">Rx</div>
+            <div id="container-rx-items">
+                <div style="text-align:center; color:#cbd5e1; padding:40px 0;">الروشتة فارغة. ابحث عن الدواء بالأعلى.</div>
+            </div>
+        </div>
+
+        <button class="btn print-hidden" style="margin-top:15px;" id="btn-print">🖨️ طباعة الروشتة</button>
+        <button class="btn btn-danger print-hidden" id="btn-clear-rx">❌ مسح الروشتة بالكامل</button>
+    </div>
+
+    <div id="view-db" class="hidden">
+        <div class="card">
+            <h2>➕ إضافة دواء جديد</h2>
+            <form id="form-add-drug">
+                <div class="form-group">
+                    <label>اسم الدواء والتركيز:</label>
+                    <input type="text" id="input-d-name" placeholder="مثال: أوجمنتين 228" required>
+                </div>
+                <div class="form-group">
+                    <label>المرض أو الحالة (اختياري):</label>
+                    <input type="text" id="input-d-condition" placeholder="مثال: التهاب الأذن الوسطى...">
+                </div>
+
+                <!-- الحد الأدنى للعمر -->
+                <div class="highlight-box">
+                    <label style="font-weight:bold; color:#ea580c; margin-bottom:8px; display:block;">⚠️ الحد الأدنى للعمر (اختياري):</label>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <input type="number" step="0.1" id="input-d-minage" placeholder="العمر (مثال: 6)">
+                        </div>
+                        <div class="form-group">
+                            <select id="select-d-minage-unit">
+                                <option value="months">شهور</option>
+                                <option value="years">سنوات</option>
+                            </select>
+                        </div>
+                    </div>
+                    <span style="font-size:11px; color:#64748b;">اتركه فارغاً لو مفيش حد أدنى للعمر</span>
+                </div>
+
+                <div class="form-group">
+                    <label>طريقة الحساب:</label>
+                    <select id="select-calc-type">
+                        <option value="standard">قياسي (مجم/كجم حسب التركيز)</option>
+                        <option value="ratio">مبسط (نسبة مباشرة من الوزن)</option>
+                    </select>
+                </div>
+                <div id="box-standard" class="highlight-box">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>الجرعة/كجم (مجم):</label>
+                            <input type="number" step="0.01" id="input-d-dose" placeholder="مثال: 90">
+                        </div>
+                    </div>
+                    <label style="color:#0284c7; margin-bottom:8px; display:block;">تركيز العلبة:</label>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <input type="number" step="0.1" id="input-d-conc-mg" placeholder="كم مجم؟">
+                        </div>
+                        <div class="form-group">
+                            <input type="number" step="0.1" id="input-d-conc-ml" placeholder="في كم سم؟">
+                        </div>
+                    </div>
+                </div>
+                <div id="box-ratio" class="highlight-box hidden">
+                    <div class="form-group">
+                        <label>معامل ضرب الوزن:</label>
+                        <input type="number" step="0.01" id="input-d-ratio" placeholder="نص الوزن = 0.5 ، ربع الوزن = 0.25">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>التكرار:</label>
+                        <input type="text" id="input-d-freq" placeholder="كل 12 ساعة" required>
+                    </div>
+                    <div class="form-group">
+                        <label>المدة:</label>
+                        <input type="text" id="input-d-dur" placeholder="لمدة 7 أيام" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn">حفظ الدواء</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📦 أدويتي المسجلة</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الدواء والحالة</th>
+                            <th>الحد الأدنى</th>
+                            <th>الحساب</th>
+                            <th>التعليمات</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-db"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const defaultDrugs = [
+    { id: 101, name: 'سيتال شراب (Cetal)', condition: 'حرارة - نص الوزن', calcType: 'ratio', ratio: 0.5, dosePerKg: 0, concMg: 0, concMl: 0, frequency: 'كل 6 ساعات', duration: 'عند اللزوم', minAgeMonths: 0 },
+    { id: 102, name: 'بروفين شراب (Brufen)', condition: 'ربع الوزن', calcType: 'ratio', ratio: 0.25, dosePerKg: 0, concMg: 0, concMl: 0, frequency: 'كل 8 ساعات', duration: 'بعد الأكل', minAgeMonths: 6 },
+    { id: 103, name: 'أوجمنتين 228 (Augmentin)', condition: 'التهاب الأذن الوسطى (جرعة عالية)', calcType: 'standard', dosePerKg: 90, concMg: 228, concMl: 5, frequency: 'كل 12 ساعة', duration: 'لمدة 7 أيام', minAgeMonths: 0 },
+    { id: 104, name: 'أوجمنتين 228 (Augmentin)', condition: 'التهاب اللوزتين (جرعة عادية)', calcType: 'standard', dosePerKg: 50, concMg: 228, concMl: 5, frequency: 'كل 12 ساعة', duration: 'لمدة 7 أيام', minAgeMonths: 0 },
+    { id: 105, name: 'دانست شراب (Danset)', condition: 'للقيء', calcType: 'standard', dosePerKg: 0.15, concMg: 4, concMl: 5, frequency: 'كل 8 ساعات', duration: 'قبل الأكل', minAgeMonths: 6 }
+];
+
+let drugs = [];
+try { const s = localStorage.getItem('ped_drugs_v3'); drugs = s ? JSON.parse(s) : defaultDrugs; } catch(e) { drugs = defaultDrugs; }
+let rxItems = [];
+
+// تحويل عمر المريض لشهور
+function getPatientAgeMonths() {
+    let age = parseFloat(document.getElementById('input-p-age').value);
+    let unit = document.getElementById('select-p-unit').value;
+    if (isNaN(age) || age <= 0) return null;
+    return unit === 'years' ? age * 12 : age;
+}
+
+function isAgeSufficient(drug) {
+    if (!drug.minAgeMonths || drug.minAgeMonths <= 0) return true;
+    let patientMonths = getPatientAgeMonths();
+    if (patientMonths === null) return true;
+    return patientMonths >= drug.minAgeMonths;
+}
+
+function formatMinAge(months) {
+    if (!months || months <= 0) return null;
+    if (months < 12) return months + ' شهور';
+    let y = months / 12;
+    return (Number.isInteger(y) ? y : y.toFixed(1)) + ' سنوات';
+}
+
+document.getElementById('btn-tab-rx').addEventListener('click', function() {
+    document.getElementById('view-rx').classList.remove('hidden');
+    document.getElementById('view-db').classList.add('hidden');
+    this.classList.add('active');
+    document.getElementById('btn-tab-db').classList.remove('active');
+});
+document.getElementById('btn-tab-db').addEventListener('click', function() {
+    document.getElementById('view-rx').classList.add('hidden');
+    document.getElementById('view-db').classList.remove('hidden');
+    this.classList.remove('active');
+    document.getElementById('btn-tab-rx').classList.remove('active');
+    this.classList.add('active');
+    renderDbTable();
+});
+
+document.getElementById('select-calc-type').addEventListener('change', function() {
+    document.getElementById('box-standard').classList.toggle('hidden', this.value !== 'standard');
+    document.getElementById('box-ratio').classList.toggle('hidden', this.value !== 'ratio');
+});
+
+function calculateWeight() {
+    let age = parseFloat(document.getElementById('input-p-age').value);
+    let unit = document.getElementById('select-p-unit').value;
+    if (isNaN(age) || age <= 0) { document.getElementById('input-p-weight').value = ''; updateRxHeader(); return; }
+    let w = 0;
+    if (unit === 'months') w = (age + 9) / 2;
+    else { if (age >= 1 && age <= 5) w = age * 2 + 8; else if (age >= 6 && age <= 12) w = age * 3 + 7; }
+    if (w > 0) document.getElementById('input-p-weight').value = w.toFixed(1);
+    updateRxHeader();
+}
+
+function updateRxHeader() {
+    let age = document.getElementById('input-p-age').value;
+    let unit = document.getElementById('select-p-unit').value;
+    document.getElementById('text-rx-name').textContent = document.getElementById('input-p-name').value.trim() || '...................'
+    document.getElementById('text-rx-age').textContent = age ? age + (unit === 'years' ? ' سنوات' : ' شهور') : '.........';
+    document.getElementById('text-rx-weight').textContent = document.getElementById('input-p-weight').value ? document.getElementById('input-p-weight').value + ' كجم' : '.........';
+}
+
+document.getElementById('input-p-age').addEventListener('input', calculateWeight);
+document.getElementById('select-p-unit').addEventListener('change', calculateWeight);
+document.getElementById('input-p-weight').addEventListener('input', updateRxHeader);
+document.getElementById('input-p-name').addEventListener('input', updateRxHeader);
+
+document.getElementById('input-search').addEventListener('input', function() {
+    let q = this.value.trim().toLowerCase();
+    let box = document.getElementById('box-search-results');
+    box.innerHTML = '';
+    if (!q) { box.style.display = 'none'; return; }
+
+    let filtered = drugs.filter(d => (d.name + ' ' + (d.condition || '')).toLowerCase().includes(q));
+    if (!filtered.length) {
+        box.innerHTML = '<div style="padding:15px; text-align:center; color:#94a3b8;">غير مسجل بالقاعدة.</div>';
+        box.style.display = 'block'; return;
+    }
+
+    filtered.forEach(function(d) {
+        let ageOk = isAgeSufficient(d);
+        let div = document.createElement('div');
+        div.className = 'search-item';
+        div.style.background = ageOk ? '' : '#fff1f2';
+
+        let html = '<div style="flex:1;"><span class="search-item-title">' + d.name + '</span>';
+        if (d.condition) html += '<span class="search-item-desc">📍 ' + d.condition + '</span>';
+        if (d.minAgeMonths > 0) html += '<span class="search-item-age">⚠️ لا يُعطى قبل ' + formatMinAge(d.minAgeMonths) + '</span>';
+        if (!ageOk) html += '<span style="color:#dc2626; font-size:12px; font-weight:bold; display:block; margin-top:3px;">🚫 العمر أقل من الحد المسموح</span>';
+        html += '</div>';
+
+        div.innerHTML = html;
+        div.addEventListener('click', function() {
+            if (!ageOk) {
+                if (!confirm('⚠️ تحذير!\n\nهذا الدواء غير مسموح به لهذا العمر.\nالحد الأدنى: ' + formatMinAge(d.minAgeMonths) + '\n\nهل تريد الإضافة على مسؤوليتك؟')) return;
+            }
+            addDrugToRx(d);
+        });
+        box.appendChild(div);
+    });
+    box.style.display = 'block';
+});
+
+function addDrugToRx(drug) {
+    let weight = parseFloat(document.getElementById('input-p-weight').value);
+    if (isNaN(weight) || weight <= 0) { alert('يجب إدخال الوزن!'); return; }
+    let ml = 0;
+    if (drug.calcType === 'standard') ml = (weight * drug.dosePerKg) / (drug.concMg / drug.concMl);
+    else ml = weight * drug.ratio;
+    let dose = ml.toFixed(1).replace('.0', '');
+    rxItems.push({ id: Date.now(), name: drug.name + (drug.condition ? ' (' + drug.condition + ')' : ''), doseText: dose + ' سم', freq: drug.frequency, dur: drug.duration });
+    renderRxItems();
+    document.getElementById('input-search').value = '';
+    document.getElementById('box-search-results').style.display = 'none';
+}
+
+function renderRxItems() {
+    let c = document.getElementById('container-rx-items');
+    c.innerHTML = '';
+    if (!rxItems.length) { c.innerHTML = '<div style="text-align:center; color:#cbd5e1; padding:40px 0;">الروشتة فارغة.</div>'; return; }
+    rxItems.forEach(function(item, i) {
+        let div = document.createElement('div');
+        div.className = 'med-line';
+        div.innerHTML = '<div><div class="med-title">' + (i+1) + '. ' + item.name + '</div><div class="med-dose"><mark>' + item.doseText + '</mark> — ' + item.freq + ' <span style="color:#64748b; font-size:13px;">(' + item.dur + ')</span></div></div>';
+        let btn = document.createElement('button');
+        btn.className = 'del-btn print-hidden'; btn.textContent = 'حذف';
+        btn.addEventListener('click', function() { rxItems = rxItems.filter(x => x.id !== item.id); renderRxItems(); });
+        div.appendChild(btn); c.appendChild(div);
+    });
+}
+
+document.getElementById('form-add-drug').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let ct = document.getElementById('select-calc-type').value;
+    let minAgeVal = parseFloat(document.getElementById('input-d-minage').value);
+    let minAgeUnit = document.getElementById('select-d-minage-unit').value;
+    let minAgeMonths = 0;
+    if (!isNaN(minAgeVal) && minAgeVal > 0) {
+        minAgeMonths = minAgeUnit === 'years' ? minAgeVal * 12 : minAgeVal;
+    }
+
+    let d = {
+        id: Date.now(),
+        name: document.getElementById('input-d-name').value,
+        condition: document.getElementById('input-d-condition').value,
+        calcType: ct,
+        frequency: document.getElementById('input-d-freq').value,
+        duration: document.getElementById('input-d-dur').value,
+        minAgeMonths: minAgeMonths
+    };
+
+    if (ct === 'standard') {
+        d.dosePerKg = parseFloat(document.getElementById('input-d-dose').value) || 0;
+        d.concMg = parseFloat(document.getElementById('input-d-conc-mg').value) || 0;
+        d.concMl = parseFloat(document.getElementById('input-d-conc-ml').value) || 0;
+        if (d.concMg <= 0 || d.concMl <= 0) { alert('الرجاء إدخال التركيز'); return; }
+    } else {
+        d.ratio = parseFloat(document.getElementById('input-d-ratio').value) || 0;
+        if (d.ratio <= 0) { alert('الرجاء إدخال المعامل'); return; }
+    }
+
+    drugs.push(d);
+    try { localStorage.setItem('ped_drugs_v3', JSON.stringify(drugs)); } catch(e) {}
+    this.reset();
+    renderDbTable();
+    alert('تم الحفظ!');
+});
+
+function renderDbTable() {
+    let tbody = document.getElementById('tbody-db');
+    tbody.innerHTML = '';
+    drugs.forEach(function(d) {
+        let tr = document.createElement('tr');
+        let nameHtml = '<strong>' + d.name + '</strong>' + (d.condition ? '<br><span style="color:#0ea5e9; font-size:11px;">📍 ' + d.condition + '</span>' : '');
+        let ageHtml = d.minAgeMonths > 0 ? '<span style="color:#ea580c; font-weight:bold; font-size:12px;">⚠️ ' + formatMinAge(d.minAgeMonths) + '</span>' : '<span style="color:#94a3b8; font-size:11px;">بدون حد</span>';
+        let calcHtml = d.calcType === 'standard' ? d.dosePerKg + ' مجم/كجم' : 'الوزن × ' + d.ratio;
+        let freqHtml = d.frequency + '<br><span style="color:#64748b; font-size:11px;">' + d.duration + '</span>';
+        tr.innerHTML = '<td>' + nameHtml + '</td><td>' + ageHtml + '</td><td>' + calcHtml + '</td><td>' + freqHtml + '</td>';
+        let td = document.createElement('td');
+        let btn = document.createElement('button');
+        btn.className = 'del-btn'; btn.textContent = 'حذف';
+        btn.addEventListener('click', function() {
+            if (confirm('حذف؟')) {
+                drugs = drugs.filter(x => x.id !== d.id);
+                try { localStorage.setItem('ped_drugs_v3', JSON.stringify(drugs)); } catch(e) {}
+                renderDbTable();
+            }
+        });
+        td.appendChild(btn); tr.appendChild(td); tbody.appendChild(tr);
+    });
+}
+
+document.getElementById('btn-print').addEventListener('click', function() { window.print(); });
+document.getElementById('btn-clear-rx').addEventListener('click', function() {
+    if (confirm('مسح الروشتة؟')) {
+        rxItems = [];
+        document.getElementById('input-p-name').value = '';
+        document.getElementById('input-p-age').value = '';
+        document.getElementById('input-p-weight').value = '';
+        updateRxHeader(); renderRxItems();
+    }
+});
+</script>
+</body>
+</html>
